@@ -1,489 +1,339 @@
 <!DOCTYPE html>
-
 <html lang="it">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ring Gorizia Cam 1.0</title>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-<title>Ring Gorizia Cam 1.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #111827;
+            color: white;
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+        .sidebar {
+            height: 100vh;
+            background: #0f172a;
+            border-right: 1px solid #334155;
+            overflow-y: auto; 
+        }
 
-<style>
+        .logo {
+            color: #38bdf8;
+        }
 
-body{
-    margin:0;
-    background:#111827;
-    color:white;
-    font-family:Arial,sans-serif;
-    overflow:hidden;
-}
+        .menu-item {
+            background: #1e293b;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 1px solid #334155;
+        }
 
+        .menu-item:hover,
+        .menu-item.active {
+            background: #2563eb;
+        }
 
-.sidebar{
-    height:100vh;
-    background:#0f172a;
-    border-right:1px solid #334155;
-}
+        .content {
+            height: 100vh;
+            overflow-y: auto;
+        }
 
+        video {
+            width: 100%;
+            height: calc(100vh - 150px);
+            background: black;
+            border-radius: 10px;
+            object-fit: contain;
+        }
 
-.logo{
-    color:#38bdf8;
-}
+        .online {
+            color: #22c55e;
+            font-weight: bold;
+        }
 
+        .offline {
+            color: #ef4444;
+            font-weight: bold;
+        }
 
-.menu-item{
-    background:#1e293b;
-    color:white;
-    padding:12px;
-    border-radius:8px;
-    margin-bottom:10px;
-    cursor:pointer;
-    border:1px solid #334155;
-}
+        .disclaimer-box {
+            max-width: 900px;
+            line-height: 1.6;
+        }
 
+        footer {
+            color: #94a3b8;
+            font-size: 12px;
+        }
 
-.menu-item:hover,
-.menu-item.active{
-    background:#2563eb;
-}
-
-
-.content{
-    height:100vh;
-    overflow:auto;
-}
-
-
-video{
-
-    width:100%;
-    height:calc(100vh - 150px);
-    background:black;
-    border-radius:10px;
-    object-fit:contain;
-
-}
-
-
-.online{
-    color:#22c55e;
-    font-weight:bold;
-}
-
-
-.offline{
-    color:#ef4444;
-    font-weight:bold;
-}
-
-
-.disclaimer-box{
-
-    max-width:900px;
-    line-height:1.6;
-
-}
-
-
-footer{
-
-    color:#94a3b8;
-    font-size:12px;
-
-}
-
-</style>
-
+        @media (max-width: 767.98px) {
+            body {
+                overflow-y: auto;
+            }
+            .sidebar {
+                height: auto;
+                max-height: 45vh;
+                border-right: none;
+                border-bottom: 1px solid #334155;
+            }
+            .content {
+                height: auto;
+            }
+            video {
+                height: 280px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
 <div class="container-fluid">
-
-<div class="row">
-
-<!-- MENU -->
-
-<div class="col-md-3 col-lg-2 sidebar p-3">
-
-<h4 class="logo">
-
-<i class="bi bi-camera-video-fill"></i>
-Ring Gorizia Cam 1.0
-
-</h4>
-
-<hr>
-
-<div id="menu"></div>
-
-<div class="menu-item" onclick="showDisclaimer()">
-
-<i class="bi bi-file-earmark-text"></i>
-
-Credits
-
-</div>
-
-</div>
-
-<!-- CONTENUTO -->
-
-<div class="col-md-9 col-lg-10 p-3 content">
-
-<!-- VIDEO -->
-
-<div id="videoPage">
-
-<div class="d-flex justify-content-between align-items-center">
-
-<h3 id="title">
-
-Caricamento...
-
-</h3>
-
-<div id="status" class="offline">
-
-● Offline
-
-</div>
-
-</div>
-
-<video id="video"
-autoplay
-muted
-playsinline> </video>
-
-<div class="mt-3 d-flex gap-2">
-
-<button class="btn btn-primary" onclick="reloadCamera()">
-
-<i class="bi bi-arrow-clockwise"></i>
-Ricarica
-
-</button>
-
-<button class="btn btn-success" onclick="fullscreenVideo()">
-
-<i class="bi bi-fullscreen"></i>
-Fullscreen
-
-</button>
-
-<div class="ms-auto text-secondary" id="clock"></div>
-
-</div>
-
-</div>
-
-<!-- DISCLAIMER -->
-
-<div id="disclaimerPage" style="display:none">
-
-<div class="disclaimer-box">
-
-<h2>
-
-<i class="bi bi-file-earmark-text"></i>
-
-Disclaimer & Credits
-
-</h2>
-
-<hr>
-
-<p>
-Questa dashboard è un'interfaccia tecnica realizzata per la
-visualizzazione di flussi video streaming disponibili tramite
-collegamenti esterni.
-</p>
-
-<h5>Proprietà dei contenuti</h5>
-
-<p>
-Le immagini, i video, i marchi, i loghi e tutti i contenuti
-audiovisivi appartengono ai rispettivi proprietari,
-gestori delle webcam o fornitori dei servizi originali.
-</p>
-
-<h5>Sorgenti video</h5>
-
-<p>
-I flussi HLS utilizzati in questa pagina sono collegamenti
-esterni. Questa dashboard non ospita, modifica, registra o
-archivia i contenuti video.
-</p>
-
-<h5>Copyright</h5>
-
-<p>
-Ogni diritto relativo ai contenuti trasmessi resta di proprietà
-dei rispettivi titolari. Per eventuali richieste relative ai
-contenuti occorre contattare direttamente il proprietario della
-webcam o il servizio che fornisce lo streaming.
-</p>
-
-<h5>Disponibilità</h5>
-
-<p>
-La disponibilità dei flussi dipende dai server esterni.
-Interruzioni, modifiche degli URL o limitazioni tecniche non
-dipendono da questa dashboard.
-</p>
-
-<h5>Privacy</h5>
-
-<p>
-Questa pagina non effettua registrazioni video e non conserva
-immagini o dati personali degli utenti.
-</p>
-
-<p class="text-secondary">
-
-Progetto dimostrativo - uso informativo.
-
-</p>
-
-</div>
-
-</div>
-
-<footer class="mt-3">
-
-© <span id="year"></span> Ring Gorizia Cam
-
-</footer>
-
-</div>
-
-</div>
-
+    <div class="row">
+
+        <!-- MENU -->
+        <div class="col-md-3 col-lg-2 sidebar p-3">
+            <h4 class="logo">
+                <i class="bi bi-camera-video-fill"></i>
+                Ring Gorizia Cam 1.0
+            </h4>
+            <hr>
+            <div id="menu"></div>
+            <div class="menu-item" onclick="showDisclaimer()">
+                <i class="bi bi-file-earmark-text"></i>
+                Credits
+            </div>
+        </div>
+
+        <!-- CONTENUTO -->
+        <div class="col-md-9 col-lg-10 p-3 content">
+
+            <!-- VIDEO -->
+            <div id="videoPage">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3 id="title">Caricamento...</h3>
+                    <div id="status" class="offline">● Offline</div>
+                </div>
+
+                <video id="video" autoplay muted playsinline></video>
+
+                <div class="mt-3 d-flex gap-2 align-items-center flex-wrap">
+                    <button class="btn btn-primary" onclick="reloadCamera()">
+                        <i class="bi bi-arrow-clockwise"></i> Ricarica
+                    </button>
+
+                    <!-- NUOVO PULSANTE AUDIO -->
+                    <button id="audioBtn" class="btn btn-warning" onclick="toggleAudio()">
+                        <i id="audioIcon" class="bi bi-volume-mute-fill"></i> <span id="audioText">Audio On</span>
+                    </button>
+
+                    <button class="btn btn-success" onclick="fullscreenVideo()">
+                        <i class="bi bi-fullscreen"></i> Fullscreen
+                    </button>
+                    <div class="ms-auto text-secondary" id="clock"></div>
+                </div>
+            </div>
+
+            <!-- DISCLAIMER -->
+            <div id="disclaimerPage" style="display:none">
+                <div class="disclaimer-box">
+                    <h2><i class="bi bi-file-earmark-text"></i> Disclaimer & Credits</h2>
+                    <hr>
+                    <p>
+                        Questa dashboard è un'interfaccia tecnica realizzata per la
+                        visualizzazione di flussi video streaming disponibili tramite
+                        collegamenti esterni.
+                    </p>
+
+                    <h5>Proprietà dei contenuti</h5>
+                    <p>
+                        Le immagini, i video, i marchi, i loghi e tutti i contenuti
+                        audiovisivi appartengono ai rispettivi proprietari,
+                        gestori delle webcam o fornitori dei servizi originali.
+                    </p>
+
+                    <h5>Sorgenti video</h5>
+                    <p>
+                        I flussi HLS utilizzati in questa pagina sono collegamenti
+                        esterni. Questa dashboard non ospita, modifica, registra o
+                        archivia i contenuti video.
+                    </p>
+
+                    <h5>Copyright</h5>
+                    <p>
+                        Ogni diritto relativo ai contenuti trasmessi resta di proprietà
+                        dei rispettivi titolari. Per eventuali richieste relative ai
+                        contenuti occorre contattare direttamente il proprietario della
+                        webcam o il servizio che fornisce lo streaming.
+                    </p>
+
+                    <h5>Disponibilità</h5>
+                    <p>
+                        La disponibilità dei flussi dipende dai server esterni.
+                        Interruzioni, modifiche degli URL o limitazioni tecniche non
+                        dipendono da questa dashboard.
+                    </p>
+
+                    <h5>Privacy</h5>
+                    <p>
+                        Questa pagina non effettua registrazioni video e non conserva
+                        immagini o dati personali degli utenti.
+                    </p>
+
+                    <p class="text-secondary">Progetto dimostrativo - uso informativo.</p>
+                </div>
+            </div>
+
+            <footer class="mt-3">
+                © <span id="year"></span> Ring Gorizia Cam
+            </footer>
+
+        </div>
+
+    </div>
 </div>
 
 <script>
-
-
-const cameras=[
-
-{
-name:"Corso Verdi",
-url:"https://cdn-007.whatsupcams.com/hls/it_gorizia02.m3u8"
-},
-
-{
-name:"Piazza Vittoria",
-url:"https://cdn-008.whatsupcams.com/hls/it_gorizia06.m3u8"
-},
-
-{
-name:"Parco Coronini",
-url:"https://cdn-005.whatsupcams.com/hls/it_gorizia04.m3u8"
-},
-
-{
-name:"Go-NGo 🔄",
-url:"https://cdn-007.whatsupcams.com/hls/it_gorizia05.m3u8"
-},
-
-{
-name:"Piazza Transalpina",
-url:"https://cdn-007.whatsupcams.com/hls/go25_01.m3u8"
-}
-
-];
-
-
-let current=0;
-let hls=null;
-
-
-const video=document.getElementById("video");
-const title=document.getElementById("title");
-const status=document.getElementById("status");
-
-
-
-cameras.forEach((cam,index)=>{
-
-
-let item=document.createElement("div");
-
-item.className="menu-item";
-
-item.innerHTML=
-`
-<i class="bi bi-camera"></i>
-${cam.name}
-`;
-
-
-item.onclick=()=>loadCamera(index);
-
-
-document.getElementById("menu").appendChild(item);
-
-
-});
-
-
-
-
-
-function loadCamera(index){
-
-
-current=index;
-
-
-document.getElementById("videoPage").style.display="block";
-document.getElementById("disclaimerPage").style.display="none";
-
-
-
-document.querySelectorAll(".menu-item")
-.forEach((x,i)=>{
-
-x.classList.toggle("active",i===index);
-
-});
-
-
-
-title.innerHTML=cameras[index].name;
-
-
-
-if(hls){
-
-hls.destroy();
-
-}
-
-
-
-if(Hls.isSupported()){
-
-
-hls=new Hls();
-
-hls.loadSource(cameras[index].url);
-
-hls.attachMedia(video);
-
-
-
-hls.on(Hls.Events.MANIFEST_PARSED,()=>{
-
-
-video.play()
-.then(()=>setOnline())
-.catch(()=>setOffline());
-
-
-});
-
-
-
-hls.on(Hls.Events.ERROR,()=>{
-
-setOffline();
-
-});
-
-
-}
-
-else{
-
-video.src=cameras[index].url;
-
-video.play();
-
-setOnline();
-
-}
-
-
-}
-
-
-
-
-function showDisclaimer(){
-
-
-document.getElementById("videoPage").style.display="none";
-
-document.getElementById("disclaimerPage").style.display="block";
-
-
-document.querySelectorAll(".menu-item")
-.forEach(x=>x.classList.remove("active"));
-
-
-}
-
-
-
-
-function setOnline(){
-
-status.innerHTML="● Online";
-status.className="online";
-
-}
-
-
-function setOffline(){
-
-status.innerHTML="● Offline";
-status.className="offline";
-
-}
-
-
-function reloadCamera(){
-
-loadCamera(current);
-
-}
-
-
-function fullscreenVideo(){
-
-if(video.requestFullscreen){
-
-video.requestFullscreen();
-
-}
-
-}
-
-
-
-document.getElementById("year").innerHTML=new Date().getFullYear();
-
-
-
-setInterval(()=>{
-
-document.getElementById("clock").innerHTML =
-new Date().toLocaleString("it-IT");
-
-},1000);
-
-
-
-loadCamera(0);
-
-
+    const cameras = [
+        {
+            name: "Corso Verdi",
+            url: "https://cdn-007.whatsupcams.com/hls/it_gorizia02.m3u8"
+        },
+        {
+            name: "Piazza Vittoria",
+            url: "https://cdn-008.whatsupcams.com/hls/it_gorizia06.m3u8"
+        },
+        {
+            name: "Parco Coronini",
+            url: "https://cdn-005.whatsupcams.com/hls/it_gorizia04.m3u8"
+        },
+        {
+            name: "Go-NGo 🔄",
+            url: "https://cdn-007.whatsupcams.com/hls/it_gorizia05.m3u8"
+        },
+        {
+            name: "Piazza Transalpina",
+            url: "https://cdn-007.whatsupcams.com/hls/go25_01.m3u8"
+        }
+    ];
+
+    let current = 0;
+    let hls = null;
+
+    const video = document.getElementById("video");
+    const title = document.getElementById("title");
+    const status = document.getElementById("status");
+    const audioBtn = document.getElementById("audioBtn");
+    const audioIcon = document.getElementById("audioIcon");
+    const audioText = document.getElementById("audioText");
+
+    cameras.forEach((cam, index) => {
+        let item = document.createElement("div");
+        item.className = "menu-item";
+        item.innerHTML = `<i class="bi bi-camera"></i> ${cam.name}`;
+        item.onclick = () => loadCamera(index);
+        document.getElementById("menu").appendChild(item);
+    });
+
+    function loadCamera(index) {
+        current = index;
+
+        document.getElementById("videoPage").style.display = "block";
+        document.getElementById("disclaimerPage").style.display = "none";
+
+        document.querySelectorAll(".menu-item").forEach((x, i) => {
+            x.classList.toggle("active", i === index);
+        });
+
+        title.innerHTML = cameras[index].name;
+
+        if (hls) {
+            hls.destroy();
+        }
+
+        if (Hls.isSupported()) {
+            hls = new Hls();
+            hls.loadSource(cameras[index].url);
+            hls.attachMedia(video);
+
+            hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                video.play()
+                    .then(() => setOnline())
+                    .catch(() => setOffline());
+            });
+
+            hls.on(Hls.Events.ERROR, () => {
+                setOffline();
+            });
+        } else {
+            video.src = cameras[index].url;
+            video.play();
+            setOnline();
+        }
+    }
+
+    // Gestione Attivazione/Disattivazione Audio
+    function toggleAudio() {
+        video.muted = !video.muted;
+        
+        if (video.muted) {
+            audioIcon.className = "bi bi-volume-mute-fill";
+            audioText.innerHTML = "Audio On";
+            audioBtn.className = "btn btn-warning";
+        } else {
+            audioIcon.className = "bi bi-volume-up-fill";
+            audioText.innerHTML = "Muto";
+            audioBtn.className = "btn btn-danger";
+        }
+    }
+
+    function showDisclaimer() {
+        document.getElementById("videoPage").style.display = "none";
+        document.getElementById("disclaimerPage").style.display = "block";
+        document.querySelectorAll(".menu-item").forEach(x => x.classList.remove("active"));
+    }
+
+    function setOnline() {
+        status.innerHTML = "● Online";
+        status.className = "online";
+    }
+
+    function setOffline() {
+        status.innerHTML = "● Offline";
+        status.className = "offline";
+    }
+
+    function reloadCamera() {
+        loadCamera(current);
+    }
+
+    function fullscreenVideo() {
+        if (video.requestFullscreen) {
+            video.requestFullscreen();
+        } else if (video.webkitRequestFullscreen) {
+            video.webkitRequestFullscreen();
+        }
+    }
+
+    document.getElementById("year").innerHTML = new Date().getFullYear();
+
+    setInterval(() => {
+        document.getElementById("clock").innerHTML = new Date().toLocaleString("it-IT");
+    }, 1000);
+
+    loadCamera(0);
 </script>
 
 </body>
